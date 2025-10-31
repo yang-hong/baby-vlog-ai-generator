@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+  templateId  String
+  status      String   @default("pending")
+  clips       Clip[]
+  resultUrl   String?
+  resultSize  Int?
+  
+  @@index([status])
+  @@index([expiresAt])
+}
+
+model Clip {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url         String
+  originalKey String
+  duration    Float
+  order       Int
+  highlights  Highlight[]
+  
+  @@index([projectId])
+}
+
+model Highlight {
+  id        String   @id @default(cuid())
+  clipId    String
+  clip      Clip     @relation(fields: [clipId], references: [id], onDelete: Cascade)
+  startTime Float
+  endTime   Float
+  caption   String?
+  order     Int
+}
+
